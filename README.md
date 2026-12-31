@@ -1,8 +1,8 @@
 # Azure server provisioning with Terraform and GitHub Actions
 
-I helped my team modernize an inherited Azure environment. One challenge was consistency. Two engineers could follow the same checklist in the Azure portal and still end up with different server configurations.
+Two engineers following the same Azure portal checklist could still produce different server configurations. Our team gave engineers **a consistent way to deploy their own servers with peer approval**. When a configuration came into question, the pull request showed exactly what changed and who approved it.
 
-**I co-owned the Terraform module registry with another engineer** and helped build and maintain the GitHub Actions pipelines. With shared modules, engineers could provision their own servers from a common template after peer review. Each pull request recorded what changed and who approved it.
+I co-owned the Terraform module registry with another engineer and helped build and maintain the GitHub Actions pipelines as we modernized an inherited Azure environment.
 
 **[Launch the interactive demo](https://jacobcmurphy1996.github.io/azure-server-provisioning/)** · 90 seconds · [My role](#my-role) · [Technical evidence](#technical-evidence)
 
