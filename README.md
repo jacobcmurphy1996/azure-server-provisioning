@@ -1,23 +1,18 @@
 # Azure server provisioning with Terraform and GitHub Actions
 
-**[Launch the 90-second demo](https://jacobcmurphy1996.github.io/azure-server-provisioning/)** · [Explore the Terraform and pipeline code](EVIDENCE.md)
-
 I helped my team modernize an inherited Azure environment. One challenge was consistency. Two engineers could follow the same checklist in the Azure portal and still end up with different server configurations.
 
 **I co-owned the Terraform module registry with another engineer** and helped build and maintain the GitHub Actions pipelines. With shared modules, engineers could provision their own servers from a common template after peer review. Each pull request recorded what changed and who approved it.
 
-## Try the 90-second walkthrough
+**[Launch the interactive demo](https://jacobcmurphy1996.github.io/azure-server-provisioning/)** · 90 seconds · [My role](#my-role) · [Technical evidence](#technical-evidence)
 
-For offline use, download [index.html](index.html) and open it in your browser. The walkthrough works offline without an Azure account, GitHub credentials or Terraform.
+## Walkthrough
 
 1. Choose a reporting server or batch worker and open a simulated pull request.
-2. Try **self-approval**, then bring in a peer. Compare the proposed inputs with the plan.
-3. Approve the simulated deployment and inspect the change record. Open the sample support ticket to see how an operator would investigate missing logs.
-4. Explore the landing zones to see where the server belongs.
+2. Try self-approval, bring in a peer and compare the proposed inputs with the deployment plan.
+3. Approve the simulated deployment, inspect the change record and explore the landing zones.
 
-Select **View code** at any step to inspect the relevant Terraform or GitHub Actions excerpt.
-
-## How our team organized Azure
+## My role
 
 We inherited a legacy management group outside Terraform. Alongside it, we built a new environment aligned with the Microsoft Cloud Adoption Framework. We separated development, user acceptance testing (UAT) and production subscriptions from connectivity and shared platform services.
 
@@ -25,7 +20,7 @@ Engineers proposed changes on authorized branches. CODEOWNERS identified reviewe
 
 My security responsibilities included privileged access, Conditional Access and managed identities. I also brought logs into Microsoft Sentinel and configured Azure alerts to open support tickets.
 
-## Inspect the engineering
+## Technical evidence
 
 | Question | Evidence |
 | --- | --- |
@@ -35,7 +30,9 @@ My security responsibilities included privileged access, Conditional Access and 
 
 The walkthrough uses fictional requests, reviewers and tickets. The sanitized VM and pipeline excerpts come from separate examples. The archived apply job is disabled. The browser simulates deployment and never calls Azure or GitHub.
 
-## Run the optional release checks
+## Run locally
+
+Download [index.html](index.html) and open it in a browser. The demo runs offline without Azure credentials or Terraform.
 
 The separate production exercise evaluates six conditions using synthetic evidence. A real pipeline must authenticate that evidence and enforce the result.
 
