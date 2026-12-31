@@ -56,11 +56,26 @@ main :focus-visible{outline:3px solid var(--attention);outline-offset:3px}
 main footer.portfolioEnd{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;margin-top:38px;padding:20px 0 0;border-top:1px solid var(--edge);background:transparent;color:var(--secondary);font:14px system-ui}
 @media(max-width:740px){main article,main .notes article,main .impactGrid article{padding:15px}main h3,#server h3,.inspect h3,.zoneInfo h3{font-size:20px}}
 </style>
-<main><header class="portfolio"><b>Jacob Murphy</b><nav aria-label="Project"><a href="#server">Walkthrough</a><a href="#zones">Landing zones</a><a href="#architecture">Architecture</a><a href="#source">Terraform</a></nav></header>
+<style>#engineering{padding:32px 0}#engineering select{display:block;margin:8px 0 20px;max-width:100%}#engineering table{width:100%;text-align:left;border-collapse:collapse}#engineering td,#engineering th{padding:9px;border-bottom:1px solid #30465b}#engineering details{padding:12px 16px;margin:9px 0}#engineering pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto}.warnLab{color:#ffcf8d}.okLab{color:#74efd1}</style><style>
+#brief{margin:16px 0 0;padding:12px 16px;max-width:880px}
+#brief:not([open]){background:transparent}
+#opening #brief p{margin:10px 0;font-size:16px}
+#server button[hidden]{display:none!important}
+#server button{margin:6px 8px 5px 0}
+#server #warning:not(:empty){border-left:3px solid currentColor;padding:8px 12px;margin:8px 0}
+#server pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+#server .grid>*{min-width:0}
+#engineering summary{cursor:pointer}
+#server .receipt p{overflow-wrap:anywhere}
+</style><main><header class="portfolio"><b>Jacob Murphy</b><nav aria-label="Project"><a href="#server">Walkthrough</a><a href="#zones">Landing zones</a><a href="#architecture">Architecture</a><a href="#engineering">Terraform &amp; CI checks</a></nav></header>
 <section id="opening"><small>AZURE / INFRASTRUCTURE GOVERNANCE</small><h1>How do you let engineers deploy their own servers safely?</h1>
-<p>Manual portal builds left room for inconsistent settings. I co-owned the Terraform registry and helped build the pipelines that let engineers deploy their own servers after peer review. Each change left a record of what was approved and by whom.</p>
-<button id="begin">Request a Linux server ↓</button><a class="introLink" href="#experience">Explore my role</a>
-<p class="duration">90 seconds · Interactive simulation · Fictional data</p></section><section id="server" aria-label="Server provisioning walkthrough">
+<p>Engineers needed a way to build servers consistently without giving everyone broad Azure access. Another engineer and I maintained the shared Terraform modules. I helped build the pipelines that let teams request servers, get peer approval and trace each change back to its reviewer.</p>
+<button id="begin">Request a Linux server ↓</button><a class="introLink" href="#experience">What I owned</a> · <a class="introLink" href="#engineering">Inspect the tested module</a>
+<p class="duration">90 seconds · Simulated approvals · No Azure resources created</p>
+<details id="brief"><summary>Short on time? See the outcome in 30 seconds</summary>
+<p><b>For engineers</b> · Choose a workload and reuse the same server configuration. The reconstructed module includes private networking, a managed identity and SSH authentication.</p>
+<p><b>For reviewers</b> · Check who requested the server, who approved it and whether the plan still matches. In step four, try changing the VM size to see why an earlier approval is insufficient.</p>
+<a href="#zones">Explore the landing zones ↓</a></details></section><section id="server" aria-label="Server provisioning walkthrough">
 <small>GUIDED WALKTHROUGH / DEVELOPMENT</small>
 <h2>From request to release</h2>
 <ol id="track"><li>Request</li><li>Peer review</li><li>Plan</li><li>Approval</li><li>Record</li></ol>
@@ -69,7 +84,7 @@ main footer.portfolioEnd{display:flex;gap:16px;justify-content:space-between;fle
 <div><small id="phase"></small><h3 id="task" tabindex="-1"></h3><p id="why"></p>
 <label id="picker">Workload <select id="workload"><option value="reports">Reporting server</option><option value="batch">Batch worker</option></select></label>
 <div id="change"></div><div id="warning" role="status"></div>
-<button id="go"></button><button class="minor" id="reject">Try self-approval</button>
+<button id="go"></button><button id="drift" class="minor" hidden>Try a changed VM size</button><button class="minor" id="reject">Try self-approval</button>
 </div>
 <div class="receipt"><small>SIMULATED CHANGE RECORD</small><h3 id="machine"></h3><div id="history"></div></div>
 </div>
@@ -78,9 +93,9 @@ main footer.portfolioEnd{display:flex;gap:16px;justify-content:space-between;fle
 <details id="alertDemo"><summary>Simulate a missing-log ticket</summary><p id="ticket"></p><p class="note">Illustrative alert only. No ticket was sent.</p></details></aside>
 <a id="optional"  href="#advanced">Optional · Try four production release decisions</a>
 <details id="proof"><summary id="proofTitle"></summary><p id="provenance"></p><div id="lines"></div></details>
-<div class="row"><button class="minor" id="reset">Start over</button><a href="#experience">See the team workflow ↓</a></div>
+<div class="row"><button class="minor" id="reset">Start over</button><a href="#experience">See the team workflow ↓</a><a href="#engineering">Review the tested VM defaults ↓</a></div>
 </article>
-<p class="note">The VM configuration and workflow excerpts come from separate sanitized examples. The names, approvals and outcomes here are illustrative. Nothing runs against a tenant.</p>
+<p class="note">The original VM and workflow excerpts come from separate examples. The size mismatch is a training scenario. The offline release model compares plan fingerprints. The included CI workflow only validates and tests code.</p>
 </section>
 <section id="zones" tabindex="-1">
 <small>PLATFORM DESIGN / AZURE LANDING ZONES</small>
@@ -223,7 +238,514 @@ output &quot;decision&quot; {
 <div><div id="actions"><small>YOUR DECISION</small><h3>Should this release proceed?</h3><p>Check that Dev and UAT approved this revision in order, the reviewer is independent and the plan fingerprints match. The gate should be approval-app-prod on main with passing checks.</p><button id="block">Block release</button><button id="allow">Allow release</button></div>
 <div id="answer" aria-live="polite"></div><button id="next" hidden>Next request →</button></div></div></article>
 <p class="note">Fingerprints are shortened for display. Terraform compares all 64 characters. These results were generated locally from each request with Terraform. The browser never runs a deployment.</p></section>
-</details><footer class="portfolioEnd"><span>Jacob Murphy · Cybersecurity Engineer</span><a href="#opening">Back to top ↑</a></footer></main>
+</details><section id="engineering"><small>OFFLINE LAB · 13 RELEASE TESTS · 8 MOCK VM TESTS</small>
+<h2>What does every server get by default?</h2>
+<p>Choose a request to compare the server profiles. These examples come from the reconstructed module tests. The validation workflow checks them without signing in to Azure.</p>
+<label for="labSelect">Example request</label>
+<select id="labSelect"><option>Development · Reporting</option><option>UAT · Batch processing</option><option>Production · Reporting</option></select>
+<article aria-live="polite"><h3 id="labResult"></h3><p>Private network interface with a security group · User-assigned managed identity · SSH key access · Secure boot and vTPM</p><p id="labDetail"></p></article>
+<p>The lab uses synthetic requests and a mock Azure provider. It checks configuration locally. A passing plan cannot confirm live permissions, available capacity or firewall policy.</p><h3>Inspect the implementation</h3><details><summary>Read the Linux VM module</summary><p>modules/linux_vm/main.tf</p><pre tabindex="0"># Existing landing zone supplies the subnet and security group.
+variable &quot;request&quot; {
+  type = object({
+    workload       = string
+    environment    = string
+    location       = string
+    resource_group = string
+    subnet_id      = string
+    nsg_id         = string
+    owner          = string
+    ssh_public_key = string
+  })
+  nullable = false
+  validation {
+    condition     = contains([&quot;dev&quot;, &quot;uat&quot;, &quot;prod&quot;], var.request.environment)
+    error_message = &quot;Choose dev, uat or prod.&quot;
+  }
+  validation {
+    condition     = contains([&quot;reports&quot;, &quot;batch&quot;], var.request.workload)
+    error_message = &quot;Choose a supported server profile.&quot;
+  }
+  validation {
+    condition     = length(trimspace(var.request.owner)) &gt; 0 &amp;&amp; startswith(trimspace(var.request.ssh_public_key), &quot;ssh-rsa &quot;)
+    error_message = &quot;Supply a service owner and an RSA public key.&quot;
+  }
+  validation {
+    condition     = can(regex(&quot;(?i)/virtualNetworks/[^/]+/subnets/[^/]+$&quot;, var.request.subnet_id)) &amp;&amp; can(regex(&quot;(?i)/networkSecurityGroups/[^/]+$&quot;, var.request.nsg_id))
+    error_message = &quot;Supply subnet and network security group resource IDs.&quot;
+  }
+}
+locals {
+  name  = &quot;${var.request.workload}-${var.request.environment}-01&quot;
+  sizes = { reports = &quot;Standard_B2s&quot;, batch = &quot;Standard_D4s_v5&quot; }
+  tags  = { Environment = var.request.environment, Owner = var.request.owner, ManagedBy = &quot;Terraform&quot; }
+}
+resource &quot;azurerm_user_assigned_identity&quot; &quot;server&quot; {
+  name                = &quot;id-${local.name}&quot;
+  location            = var.request.location
+  resource_group_name = var.request.resource_group
+  tags                = local.tags
+}
+resource &quot;azurerm_network_interface&quot; &quot;server&quot; {
+  name                = &quot;nic-${local.name}&quot;
+  location            = var.request.location
+  resource_group_name = var.request.resource_group
+  tags                = local.tags
+  ip_configuration {
+    name                          = &quot;private&quot;
+    private_ip_address_allocation = &quot;Dynamic&quot;
+    subnet_id                     = var.request.subnet_id
+  }
+}
+resource &quot;azurerm_network_interface_security_group_association&quot; &quot;server&quot; {
+  network_interface_id      = azurerm_network_interface.server.id
+  network_security_group_id = var.request.nsg_id
+}
+resource &quot;azurerm_linux_virtual_machine&quot; &quot;server&quot; {
+  depends_on                      = [azurerm_network_interface_security_group_association.server]
+  name                            = local.name
+  location                        = var.request.location
+  resource_group_name             = var.request.resource_group
+  size                            = local.sizes[var.request.workload]
+  network_interface_ids           = [azurerm_network_interface.server.id]
+  admin_username                  = &quot;labadmin&quot;
+  disable_password_authentication = true
+  secure_boot_enabled             = true
+  vtpm_enabled                    = true
+  tags                            = local.tags
+  admin_ssh_key {
+    username   = &quot;labadmin&quot;
+    public_key = var.request.ssh_public_key
+  }
+  identity {
+    type         = &quot;UserAssigned&quot;
+    identity_ids = [azurerm_user_assigned_identity.server.id]
+  }
+  os_disk {
+    storage_account_type = &quot;Premium_LRS&quot;
+    caching              = &quot;ReadWrite&quot;
+  }
+  source_image_reference {
+    publisher = &quot;Canonical&quot;
+    offer     = &quot;ubuntu-24_04-lts&quot;
+    sku       = &quot;server&quot;
+    version   = &quot;latest&quot;
+  }
+}
+output &quot;server_id&quot; { value = azurerm_linux_virtual_machine.server.id }
+output &quot;principal_id&quot; { value = azurerm_user_assigned_identity.server.principal_id }</pre></details><details><summary>Inspect three environments and five invalid requests</summary><p>modules/linux_vm/tests/server.tftest.hcl</p><pre tabindex="0">mock_provider &quot;azurerm&quot; {}
+variables {
+  request = {
+    workload       = &quot;reports&quot;
+    environment    = &quot;dev&quot;
+    location       = &quot;eastus2&quot;
+    resource_group = &quot;rg-lab&quot;
+    subnet_id      = &quot;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-lab/providers/Microsoft.Network/virtualNetworks/vnet/subnets/app&quot;
+    nsg_id         = &quot;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-lab/providers/Microsoft.Network/networkSecurityGroups/app&quot;
+    owner          = &quot;platform&quot;
+    ssh_public_key = &quot;ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCsAncZmf0K7tq2Qy8JEE6mBYXup85FlTkBLQ9zcr4N4IjmH+mbrPtcQ/heQg2yFDaR+xms5D23lodj7/GsX4yLMEQOp69YWTyUkHCqdIdTmDlGnOlt+GRLqmi/Kkfv9Dpw8MhJ4XrsH7Kvq4zjSi1Hi3LEO63TadshAq2npKekx8TaVcKmCRrgemJIMctKlaVUv84+rbmRmUgIk0uHVVTinM+rCo9OIyhAzVNUUNMjJVSJAgQF43YqX8wlDNE7PdNXNsyRuPqEkrsFOb7lTaUQ0Zp+PQqPkeQsBZZpy2yVQqa4H9wSXLoIlT+fksazjiEhOdM1Kjm+zrE0OYHJhuT1 synthetic-test-only&quot;
+  }
+}
+run &quot;reporting_baseline&quot; {
+  command = plan
+  assert {
+    condition     = azurerm_linux_virtual_machine.server.name == &quot;reports-dev-01&quot; &amp;&amp; azurerm_linux_virtual_machine.server.size == &quot;Standard_B2s&quot;
+    error_message = &quot;Reporting profile drift.&quot;
+  }
+  assert {
+    condition     = azurerm_linux_virtual_machine.server.disable_password_authentication &amp;&amp; azurerm_linux_virtual_machine.server.secure_boot_enabled &amp;&amp; azurerm_linux_virtual_machine.server.vtpm_enabled &amp;&amp; azurerm_linux_virtual_machine.server.identity[0].type == &quot;UserAssigned&quot;
+    error_message = &quot;Missing identity or boot control.&quot;
+  }
+  assert {
+    condition     = azurerm_network_interface.server.ip_configuration[0].public_ip_address_id == null &amp;&amp; azurerm_network_interface_security_group_association.server.network_security_group_id == var.request.nsg_id
+    error_message = &quot;Expected private networking with the requested security group.&quot;
+  }
+}
+run &quot;uat_batch&quot; {
+  command = plan
+  variables { request = merge(var.request, { environment = &quot;uat&quot;, workload = &quot;batch&quot; }) }
+  assert {
+    condition     = azurerm_linux_virtual_machine.server.size == &quot;Standard_D4s_v5&quot; &amp;&amp; azurerm_linux_virtual_machine.server.name == &quot;batch-uat-01&quot;
+    error_message = &quot;Wrong batch profile.&quot;
+  }
+}
+run &quot;production_tags&quot; {
+  command = plan
+  variables { request = merge(var.request, { environment = &quot;prod&quot; }) }
+  assert {
+    condition     = azurerm_linux_virtual_machine.server.tags[&quot;Environment&quot;] == &quot;prod&quot; &amp;&amp; azurerm_linux_virtual_machine.server.tags[&quot;Owner&quot;] == &quot;platform&quot;
+    error_message = &quot;Missing production attribution.&quot;
+  }
+}
+run &quot;unknown_environment&quot; {
+  command = plan
+  variables { request = merge(var.request, { environment = &quot;qa&quot; }) }
+  expect_failures = [var.request]
+}
+run &quot;unknown_profile&quot; {
+  command = plan
+  variables { request = merge(var.request, { workload = &quot;unmanaged&quot; }) }
+  expect_failures = [var.request]
+}
+run &quot;empty_owner&quot; {
+  command = plan
+  variables { request = merge(var.request, { owner = &quot;&quot; }) }
+  expect_failures = [var.request]
+}
+run &quot;missing_key&quot; {
+  command = plan
+  variables { request = merge(var.request, { ssh_public_key = &quot;&quot; }) }
+  expect_failures = [var.request]
+}
+run &quot;missing_nsg&quot; {
+  command = plan
+  variables { request = merge(var.request, { nsg_id = &quot;&quot; }) }
+  expect_failures = [var.request]
+}</pre></details><details><summary>Check release approvals</summary><p>main.tf</p><pre tabindex="0">terraform {
+  required_version = &quot;&gt;= 1.6.0&quot;
+}
+
+variable &quot;environment&quot; {
+  type     = string
+  nullable = false
+  validation {
+    condition     = contains([&quot;dev&quot;, &quot;uat&quot;, &quot;prod&quot;], var.environment)
+    error_message = &quot;Choose dev, uat or prod.&quot;
+  }
+}
+
+variable &quot;release&quot; {
+  type = object({
+    revision         = string
+    branch           = string
+    author           = string
+    reviewer         = string
+    approval_gate    = string
+    approved_digest  = string
+    candidate_digest = string
+    checks_passed    = bool
+    prior_approvals = list(object({
+      stage    = string
+      revision = string
+    }))
+  })
+  nullable = false
+  validation {
+    condition = try(alltrue([
+      can(regex(&quot;^[a-f0-9]{40}$&quot;, var.release.revision)),
+      can(regex(&quot;^[a-f0-9]{64}$&quot;, var.release.approved_digest)),
+      can(regex(&quot;^[a-f0-9]{64}$&quot;, var.release.candidate_digest)),
+      trimspace(var.release.author) != &quot;&quot;,
+      trimspace(var.release.reviewer) != &quot;&quot;,
+      var.release.checks_passed != null,
+      var.release.prior_approvals != null
+    ]), false)
+    error_message = &quot;Supply a commit, two SHA-256 digests, named participants, check status and stage history.&quot;
+  }
+}
+
+locals {
+  stages = { dev = [], uat = [&quot;dev&quot;], prod = [&quot;dev&quot;, &quot;uat&quot;] }
+  prior  = lookup(local.stages, var.environment, [])
+  gates = {
+    branch      = var.release.branch == &quot;main&quot;
+    checks      = var.release.checks_passed == true
+    reviewer    = lower(trimspace(var.release.author)) != lower(trimspace(var.release.reviewer))
+    environment = var.release.approval_gate == &quot;approval-app-${var.environment}&quot;
+    plan        = var.release.approved_digest == var.release.candidate_digest
+    history = try(length(var.release.prior_approvals) == length(local.prior) &amp;&amp; alltrue([
+      for i, entry in var.release.prior_approvals :
+      entry.stage == local.prior[i] &amp;&amp; entry.revision == var.release.revision
+    ]), false)
+  }
+  blocked = [for name, ok in local.gates : name if !ok]
+}
+
+output &quot;decision&quot; {
+  value = {
+    eligible   = length(local.blocked) == 0
+    blocked_by = local.blocked
+    target     = &quot;app-${var.environment}&quot;
+  }
+}</pre></details><details><summary>Review the release tests</summary><p>tests/release.tftest.hcl</p><pre tabindex="0">variables {
+  environment = &quot;prod&quot;
+  release = {
+    &quot;revision&quot; : &quot;1111111111111111111111111111111111111111&quot;,
+    &quot;branch&quot; : &quot;main&quot;,
+    &quot;author&quot; : &quot;builder&quot;,
+    &quot;reviewer&quot; : &quot;approver&quot;,
+    &quot;approval_gate&quot; : &quot;approval-app-prod&quot;,
+    &quot;approved_digest&quot; : &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,
+    &quot;candidate_digest&quot; : &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,
+    &quot;checks_passed&quot; : true,
+    &quot;prior_approvals&quot; : [
+      {
+        &quot;stage&quot; : &quot;dev&quot;,
+        &quot;revision&quot; : &quot;1111111111111111111111111111111111111111&quot;
+      },
+      {
+        &quot;stage&quot; : &quot;uat&quot;,
+        &quot;revision&quot; : &quot;1111111111111111111111111111111111111111&quot;
+      }
+    ]
+  }
+}
+
+run &quot;production&quot; {
+  command = plan
+  assert {
+    condition     = output.decision.eligible &amp;&amp; output.decision.target == &quot;app-prod&quot;
+    error_message = &quot;Unexpected decision for production.&quot;
+  }
+}
+
+run &quot;development&quot; {
+  command = plan
+  variables {
+    environment = &quot;dev&quot;
+    release = merge(var.release, {
+      &quot;approval_gate&quot; : &quot;approval-app-dev&quot;,
+      &quot;prior_approvals&quot; : []
+    })
+  }
+  assert {
+    condition     = output.decision.eligible &amp;&amp; output.decision.target == &quot;app-dev&quot;
+    error_message = &quot;Unexpected decision for development.&quot;
+  }
+}
+
+run &quot;uat&quot; {
+  command = plan
+  variables {
+    environment = &quot;uat&quot;
+    release = merge(var.release, {
+      &quot;approval_gate&quot; : &quot;approval-app-uat&quot;,
+      &quot;prior_approvals&quot; : [
+        {
+          &quot;stage&quot; : &quot;dev&quot;,
+          &quot;revision&quot; : &quot;1111111111111111111111111111111111111111&quot;
+        }
+      ]
+    })
+  }
+  assert {
+    condition     = output.decision.eligible &amp;&amp; output.decision.target == &quot;app-uat&quot;
+    error_message = &quot;Unexpected decision for uat.&quot;
+  }
+}
+
+run &quot;missing_uat&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;prior_approvals&quot; : [
+        {
+          &quot;stage&quot; : &quot;dev&quot;,
+          &quot;revision&quot; : &quot;1111111111111111111111111111111111111111&quot;
+        }
+      ]
+    })
+  }
+  assert {
+    condition     = !output.decision.eligible &amp;&amp; join(&quot;,&quot;, output.decision.blocked_by) == &quot;history&quot;
+    error_message = &quot;Unexpected decision for missing_uat.&quot;
+  }
+}
+
+run &quot;wrong_order&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;prior_approvals&quot; : [
+        {
+          &quot;stage&quot; : &quot;uat&quot;,
+          &quot;revision&quot; : &quot;1111111111111111111111111111111111111111&quot;
+        },
+        {
+          &quot;stage&quot; : &quot;dev&quot;,
+          &quot;revision&quot; : &quot;1111111111111111111111111111111111111111&quot;
+        }
+      ]
+    })
+  }
+  assert {
+    condition     = !output.decision.eligible &amp;&amp; join(&quot;,&quot;, output.decision.blocked_by) == &quot;history&quot;
+    error_message = &quot;Unexpected decision for wrong_order.&quot;
+  }
+}
+
+run &quot;stale_revision&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;prior_approvals&quot; : [
+        {
+          &quot;stage&quot; : &quot;dev&quot;,
+          &quot;revision&quot; : &quot;2222222222222222222222222222222222222222&quot;
+        },
+        {
+          &quot;stage&quot; : &quot;uat&quot;,
+          &quot;revision&quot; : &quot;1111111111111111111111111111111111111111&quot;
+        }
+      ]
+    })
+  }
+  assert {
+    condition     = !output.decision.eligible &amp;&amp; join(&quot;,&quot;, output.decision.blocked_by) == &quot;history&quot;
+    error_message = &quot;Unexpected decision for stale_revision.&quot;
+  }
+}
+
+run &quot;self_review&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;reviewer&quot; : &quot; BUILDER &quot;
+    })
+  }
+  assert {
+    condition     = !output.decision.eligible &amp;&amp; join(&quot;,&quot;, output.decision.blocked_by) == &quot;reviewer&quot;
+    error_message = &quot;Unexpected decision for self_review.&quot;
+  }
+}
+
+run &quot;wrong_gate&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;approval_gate&quot; : &quot;approval-app-uat&quot;
+    })
+  }
+  assert {
+    condition     = !output.decision.eligible &amp;&amp; join(&quot;,&quot;, output.decision.blocked_by) == &quot;environment&quot;
+    error_message = &quot;Unexpected decision for wrong_gate.&quot;
+  }
+}
+
+run &quot;changed_plan&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;candidate_digest&quot; : &quot;bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&quot;
+    })
+  }
+  assert {
+    condition     = !output.decision.eligible &amp;&amp; join(&quot;,&quot;, output.decision.blocked_by) == &quot;plan&quot;
+    error_message = &quot;Unexpected decision for changed_plan.&quot;
+  }
+}
+
+run &quot;failed_checks&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;checks_passed&quot; : false
+    })
+  }
+  assert {
+    condition     = !output.decision.eligible &amp;&amp; join(&quot;,&quot;, output.decision.blocked_by) == &quot;checks&quot;
+    error_message = &quot;Unexpected decision for failed_checks.&quot;
+  }
+}
+
+run &quot;feature_branch&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;branch&quot; : &quot;feature&quot;
+    })
+  }
+  assert {
+    condition     = !output.decision.eligible &amp;&amp; join(&quot;,&quot;, output.decision.blocked_by) == &quot;branch&quot;
+    error_message = &quot;Unexpected decision for feature_branch.&quot;
+  }
+}
+
+run &quot;blank_reviewer&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;reviewer&quot; : &quot; &quot;
+    })
+  }
+  expect_failures = [var.release]
+}
+
+run &quot;malformed_digest&quot; {
+  command = plan
+  variables {
+    environment = &quot;prod&quot;
+    release = merge(var.release, {
+      &quot;approved_digest&quot; : &quot;short&quot;
+    })
+  }
+  expect_failures = [var.release]
+}</pre></details><details><summary>Inspect the validation-only GitHub Actions workflow</summary><p>.github/workflows/validate.yml</p><pre tabindex="0">name: Validate server requests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - run: bash validate.sh</pre></details><details><summary>Reproduce the checks in Bash</summary><p>validate.sh</p><pre tabindex="0">#!/usr/bin/env bash
+set -euo pipefail
+cd &quot;$(dirname &quot;$0&quot;)&quot;
+export CHECKPOINT_DISABLE=1
+terraform fmt -check -recursive
+terraform init -backend=false -input=false
+terraform validate
+terraform test
+cd modules/linux_vm
+terraform init -backend=false -input=false -lockfile=readonly
+terraform validate
+terraform test</pre></details><details><summary>Review the inactive ownership template</summary><p>.github/CODEOWNERS.example</p><pre tabindex="0"># Replace illustrative teams with actual repository collaborators before activation.
+/modules/linux_vm/ @example/platform-engineers
+/examples/ @example/workload-owners
+/.github/ @example/platform-engineers
+/validate.sh @example/platform-engineers
+/main.tf @example/platform-engineers
+/tests/ @example/platform-engineers</pre></details><details><summary>Read the assumptions and limits</summary><p>Engineering.md</p><pre tabindex="0"># A consistent server request with a separate approval check
+
+I co-maintained a Terraform module registry and helped build review pipelines. Engineers could request infrastructure using a shared configuration. The team could trace a change to its author and reviewer. The [archived excerpts](EVIDENCE.md) show the original pattern. This lab reconstructs a smaller Linux module and a validation-only workflow.
+
+## What to review
+
+- [Server module](modules/linux_vm/main.tf) creates a user-assigned identity, private NIC, an association to an existing security group and a Linux VM. A reporting server and a batch worker use different sizes. Both use SSH keys, secure boot and vTPM. The example does not grant Azure roles.
+- [Mock plans](modules/linux_vm/tests/server.tftest.hcl) exercise development, UAT and production requests and five invalid inputs. The fixture uses an intentionally disposable public key and fictional Azure IDs. The environments in the lab are labels. In the deployed architecture we used separate subscriptions.
+- [Release gates](main.tf) evaluate the supplied branch, reviewer, approval history, revision and plan digest. This evaluates a scenario. It cannot establish the authenticity of reviewer identities or approvals.
+- [Workflow](.github/workflows/validate.yml) runs the [Bash checks](validate.sh) with read-only repository permissions. No Azure credentials, cloud backend or apply job. The [ownership template](.github/CODEOWNERS.example) is intentionally inactive. Required reviewers and branch restrictions must be configured separately.
+
+## Reproduce locally
+
+Run **bash validate.sh** from the repository root using Terraform 1.17.3 and Bash. Initialization downloads the locked AzureRM provider. All Terraform tests use plan mode. The module tests use a mock provider. No Azure sign-in is needed.
+
+Mock plans do not verify VM size availability, image compatibility, SSH access, effective security group rules or live permissions. A production rollout also needs a tested image version, patching and backup policies, monitoring, an authorized private access path and a verified rollback plan.</pre></details></section><script>(()=>{const choices = [['reports-dev-01','Standard_B2s','The development plan checks the reporting size, private network and identity controls.'],['batch-uat-01','Standard_D4s_v5','The batch profile requests more compute. It inherits the same shared configuration.'],['reports-prod-01','Standard_B2s','The production example checks owner and environment tags. The separate release model checks approval history.']]
+function displayLab(){
+ const [name,size,detail]=choices[document.getElementById('labSelect').selectedIndex]
+ document.getElementById('labResult').textContent=name+' · '+size
+ document.getElementById('labDetail').textContent=detail
+}
+document.getElementById('labSelect').onchange=displayLab
+displayLab()})();</script><footer class="portfolioEnd"><span>Jacob Murphy · Cybersecurity Engineer</span><a href="#opening">Back to top ↑</a></footer></main>
 <script>
 const cases=[{"name":"changed","gates":{"branch":true,"checks":true,"environment":true,"history":true,"plan":false,"reviewer":true},"record":{"revision":"1111111111111111111111111111111111111111","branch":"main","author":"builder","reviewer":"approver","approval_gate":"approval-app-prod","approved_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","candidate_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","checks_passed":true,"prior_approvals":[{"stage":"dev","revision":"1111111111111111111111111111111111111111"},{"stage":"uat","revision":"1111111111111111111111111111111111111111"}]}},{"name":"clean","gates":{"branch":true,"checks":true,"environment":true,"history":true,"plan":true,"reviewer":true},"record":{"revision":"1111111111111111111111111111111111111111","branch":"main","author":"builder","reviewer":"approver","approval_gate":"approval-app-prod","approved_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","candidate_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","checks_passed":true,"prior_approvals":[{"stage":"dev","revision":"1111111111111111111111111111111111111111"},{"stage":"uat","revision":"1111111111111111111111111111111111111111"}]}},{"name":"skipped","gates":{"branch":true,"checks":true,"environment":true,"history":false,"plan":true,"reviewer":true},"record":{"revision":"1111111111111111111111111111111111111111","branch":"main","author":"builder","reviewer":"approver","approval_gate":"approval-app-prod","approved_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","candidate_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","checks_passed":true,"prior_approvals":[{"stage":"dev","revision":"1111111111111111111111111111111111111111"}]}},{"name":"self","gates":{"branch":true,"checks":true,"environment":true,"history":true,"plan":true,"reviewer":false},"record":{"revision":"1111111111111111111111111111111111111111","branch":"main","author":"builder","reviewer":"builder","approval_gate":"approval-app-prod","approved_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","candidate_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","checks_passed":true,"prior_approvals":[{"stage":"dev","revision":"1111111111111111111111111111111111111111"},{"stage":"uat","revision":"1111111111111111111111111111111111111111"}]}}]
 const labels={branch:'Main branch',checks:'Pipeline checks',environment:'Production gate',history:'Stage approvals',reviewer:'Independent review',plan:'Approved plan'}
@@ -341,15 +863,16 @@ const tour=[
 ['Who should approve?','You wrote the change. A second engineer must review it before merge. Try approving it yourself or continue with a peer.','Simulate peer approval','CODEOWNERS','This file identifies the default review team. Required approvals and branch permissions were repository settings in our process. This line alone cannot enforce them.',[1]],
 ['Merge and inspect the plan','A peer approved the request. Merge into main to start the pipeline and preview what Terraform would create.','Merge and preview plan','GitHub Actions trigger and plan','This application caller illustrates a path-filtered push to main and a shared workflow. The template saves the plan as tfplan. The server request is a separate example.',[2,7,3]],
 ['Review the deployment','Compare the proposed VM with the reviewed request. A separate environment reviewer decides whether deployment can proceed after planning.','Simulate approval and apply','Environment approval','The approval job depends on a successful plan and uses a GitHub environment. This simulation assumes a configured reviewer.',[4]],
-['A repeatable build with a review trail','The simulated server is ready. The archived pipeline has apply disabled. A teammate can trace the request back to its author, reviewer and approved change. Explore where the server belongs in the wider platform.','Explore the landing zones ↓','Apply job and safety lock','The archived apply condition begins with false, so this job cannot run. The command shows how the saved plan would be consumed if enabled. No resources were created.',[5,6]]]
-let stage=0
+['A repeatable build with a review trail','The simulated release is complete. The record shows the request, the peer review and the deployment decision. The archived apply job is disabled. Explore the subscription boundary next.','Explore the landing zones ↓','Apply job and safety lock','The archived apply condition begins with false, so this job cannot run. The command shows how the saved plan would be consumed if enabled. No resources were created.',[5,6]]]
+let sizeChanged=false, blockedPlan=false, selfBlocked=false;let stage=0
 function drawServer(move){
 const [title,why,action,label,context,refs]=tour[stage]
 const reports=el('workload').value==='reports',vm=reports?'reports-dev-01':'batch-dev-01',sku=reports?'Standard_B2s':'Standard_D4s_v5'
 el('phase').textContent='STEP '+(stage+1)+' OF 5'
 el('task').textContent=title
 el('why').textContent=why
-el('go').textContent=action
+el('drift').hidden=stage!==3||sizeChanged||blockedPlan
+el('go').textContent=stage===3&&sizeChanged?'Reject and regenerate plan':stage===3&&blockedPlan?'Approve corrected plan and simulate release':action
 el('picker').hidden=stage!==0
 el('reject').hidden=stage!==1
 el('warning').textContent=''
@@ -362,11 +885,25 @@ const title=document.createElement('small'),diff=document.createElement('pre')
 title.textContent=stage===1?'PROPOSED INPUTS · PARTIAL DIFF':'SIMULATED PLAN · VM ONLY'
 diff.textContent=stage===1?'+ name = "'+vm+'"\n+ size = "'+sku+'"':'+ Create Linux VM\n  Name   '+vm+'\n  Size   '+sku+'\n  Target Development'
 diff.style.cssText='color:var(--accent);white-space:pre-wrap;overflow-wrap:anywhere'
+if(stage===3){
+ const candidate=sizeChanged?(reports?'Standard_D4s_v5':'Standard_B2s'):sku
+ title.textContent='SIMULATED PLAN · DEVELOPMENT'
+ diff.textContent='Server     '+vm+'\nReviewed   '+sku+'\nProposed   '+candidate
+ if(sizeChanged){
+   el('task').textContent='Would you release this server?'
+   el('why').textContent='The pipeline produced a different VM size. That changes capacity and could change cost. The reviewer approved only the original request.'
+   el('warning').textContent='Release blocked. The proposed size differs from the reviewed size.'
+ }else if(blockedPlan){
+   el('warning').textContent='A fresh plan now matches the original request. Casey must review this plan before release.'
+ }
+}
 change.append(title,diff)
 }
 const rows=['Linux · '+sku+' · Dev','PR #42 opened by Riley · revision 7c4e291','Jordan approved revision 7c4e291','Merged to main · Plan proposes 1 Linux VM','Casey approved deployment · Simulated apply complete']
+if(stage>=3 && blockedPlan)rows.splice(4,0,'Casey rejected the mismatched size. New plan generated for '+sku+'.')
+if(stage>=2 && selfBlocked)rows.splice(2,0,'Self-approval blocked for Riley')
 el('history').replaceChildren()
-for(const text of rows.slice(0,stage+1)){const p=document.createElement('p');p.textContent=text;el('history').append(p)}
+for(const text of rows.slice(0,stage+1+Number(stage>=3&&blockedPlan)+Number(stage>=2&&selfBlocked))){const p=document.createElement('p');p.textContent=text;el('history').append(p)}
 Array.from(el('track').children).forEach((li,k)=>{li.className=k===stage?'current':k<stage?'past':'';li.setAttribute('aria-current',k===stage?'step':'false')})
 el('proofTitle').textContent='View code · '+label
 el('provenance').textContent=context
@@ -379,8 +916,11 @@ el('lines').append(part.file,pre)
 if(move){el('task').focus({preventScroll:true});el('server').scrollIntoView()}
 }
 el('workload').onchange=()=>drawServer(false)
-el('begin').onclick=el('reset').onclick=()=>{stage=0;el('proof').open=false;drawServer(true)}
-el('reject').onclick=()=>{el('warning').textContent='Blocked. Riley authored this request. Ask Jordan to review it before merging.'}
-el('go').onclick=()=>{if(stage===4){chooseZone(4);el('zones').focus({preventScroll:true});el('zones').scrollIntoView();return}stage++;drawServer(true)}
+el('begin').onclick=el('reset').onclick=()=>{sizeChanged=blockedPlan=selfBlocked=false;stage=0;el('proof').open=false;drawServer(true)}
+el('reject').onclick=()=>{selfBlocked=true;el('warning').textContent='Blocked. Riley authored this request. Ask Jordan to review it before merging.'}
+el('drift').onclick=()=>{sizeChanged=true;drawServer(true)}
+el('go').onclick=()=>{
+if(stage===3&&sizeChanged){sizeChanged=false;blockedPlan=true;drawServer(true);return}
+if(stage===4){chooseZone(4);el('zones').focus({preventScroll:true});el('zones').scrollIntoView();return}stage++;drawServer(true)}
 drawServer(false)
 </script></html>

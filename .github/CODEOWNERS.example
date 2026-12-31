@@ -1,0 +1,7 @@
+# Replace illustrative teams with actual repository collaborators before activation.
+/modules/linux_vm/ @example/platform-engineers
+/examples/ @example/workload-owners
+/.github/ @example/platform-engineers
+/validate.sh @example/platform-engineers
+/main.tf @example/platform-engineers
+/tests/ @example/platform-engineers

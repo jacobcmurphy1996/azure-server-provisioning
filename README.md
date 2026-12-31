@@ -22,6 +22,8 @@ My security responsibilities included privileged access, Conditional Access and 
 
 ## Technical evidence
 
+[Inspect the offline lab and test instructions](Engineering.md)
+
 | Question | Evidence |
 | --- | --- |
 | How does a server receive a managed identity? | [Linux VM module and identity attachment](EVIDENCE.md#linux-server) |
