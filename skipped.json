@@ -1,0 +1,19 @@
+{
+  "environment": "prod",
+  "release": {
+    "revision": "1111111111111111111111111111111111111111",
+    "branch": "main",
+    "author": "builder",
+    "reviewer": "approver",
+    "approval_gate": "approval-app-prod",
+    "approved_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "checks_passed": true,
+    "prior_approvals": [
+      {
+        "stage": "dev",
+        "revision": "1111111111111111111111111111111111111111"
+      }
+    ]
+  }
+}

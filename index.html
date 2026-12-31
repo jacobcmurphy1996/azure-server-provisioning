@@ -1,0 +1,339 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure server provisioning · Jacob Murphy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081724;color:#eff6ff;font:17px/1.55 system-ui;--mint:#71efcb}main{max-width:1100px;margin:auto;padding:0 5vw 6rem}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}header{border-bottom:1px solid #314659;padding:24px 0;font-weight:700}a,small{color:var(--mint)}small{font:700 13px monospace;letter-spacing:.1em}h1,h2{line-height:1.08;letter-spacing:-.04em}h1{font-size:clamp(38px,5vw,68px);margin:15px 0}h2{font-size:clamp(26px,3vw,38px);margin:14px 0}p{max-width:65ch;color:#c1d1df}section{margin-top:52px;scroll-margin-top:25px}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}article,details{background:#102639;border:1px solid #30495f;border-radius:18px;padding:clamp(16px,3vw,32px);margin:18px 0}button{background:var(--mint);color:#06241f;font:700 16px system-ui;cursor:pointer;padding:14px 20px;border:0;border-radius:9px;margin:6px 6px 6px 0}button:hover{background:white}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffe5a3;outline-offset:4px}dl{margin:12px 0;display:grid;grid-template-columns:1fr 1fr;font-size:16px}dt,dd{border-bottom:1px solid #32495b;padding:10px 0}dd{margin:0;text-align:right;font-family:monospace;overflow-wrap:anywhere}.note,footer{font-size:14px;color:#b1c5da}summary{cursor:pointer;font-weight:650}pre{overflow:auto;background:#061421;padding:16px;font-size:14px;max-height:420px}strong{color:var(--mint)}.bad{color:#ffca81}.path{text-align:center;font-size:15px}.path div{border:1px solid #43768a;border-radius:12px;padding:14px;background:#102639}.path span{display:block;color:var(--mint)}.path b{display:block;margin-bottom:4px}#results{padding:0;list-style:none}#results li{display:flex;justify-content:space-between;border-bottom:1px solid #34495c;padding:6px 0}footer{margin-top:36px}nav{font-size:14px}@media(max-width:740px){.grid{grid-template-columns:1fr;gap:8px}section{margin-top:34px}body{font-size:16px}dl{font-size:14px}.path{margin-top:16px}article{padding:15px}}
+.explorer{display:grid;grid-template-columns: 36% minmax(0,1fr);gap:24px;align-items:start}.diagram{text-align:center;padding:18px 0}.diagram span{display:block;color:var(--mint)}.diagram button{background:#102639;color:white;border:1px solid #48677e;margin:3px 0;width:100%;padding:12px 5px;font-size:15px}.diagram button:hover,.diagram button[aria-pressed=true]{background:var(--mint);color:#081724}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair button:first-child{grid-column:1}.pair:last-of-type button:first-child{grid-column:2;grid-row:1}.pair:last-of-type button:last-child{grid-column:1;grid-row:1}.inspect{background:#102639;border:1px solid #345166;border-radius:18px;padding:20px;min-width:0}.inspect h3{font-size:24px;margin:8px 0}.inspect p{font-size:16px;margin:8px 0}.inspect details{padding:0;border:0}.inspect summary{color:var(--mint)}#code{overflow-wrap:anywhere;font:13px/1.6 monospace;color:#c4d6e5}#code pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;max-height:none;padding:12px;color:#fff}#code b{color:var(--mint);user-select:none}#follow{font-size:15px}.inspect summary{list-style-position:inside}#snippet[open] summary{margin-bottom:12px}#architecture{scroll-margin-top:14px}@media(max-width:740px){.explorer{grid-template-columns:minmax(0,1fr);gap:0}.diagram{padding:0}.diagram button{padding:8px 4px}.inspect{padding:14px}.diagram .note{display:none}.inspect{margin-top:12px}}
+.primary{display:inline-block;color:#081724;background:var(--mint);padding:13px 16px;border-radius:9px;font-weight:700;text-decoration:none}#next.restart{display:block;background:transparent;color:var(--mint);text-decoration:underline;padding-left:0}#next[hidden]{display:none}#code{font-size:12px}#code pre{font-size:13px}#track{display:flex;list-style:none;padding:0;gap:5px;flex-wrap:wrap}#track li{flex:auto;border-top:4px solid #39546d;color:#c0cfdf;padding:8px 0;font-size:14px}#track li.current,#track li.past{border-color:var(--mint);color:var(--mint)}#track li.current{font-weight:bold}#server h3{font-size:23px;margin:10px 0;line-height:1.2}#server select{padding:9px;border-radius:7px;background:#081724;color:white;font:inherit;border:1px solid #637f97;margin:6px 0 14px;display:block;max-width:100%}button.minor{padding:9px 0;font-size:15px;text-decoration:underline;background:none;color:var(--mint)}#warning{color:#ffce91}#warning:not(:empty){margin:14px 0}.receipt{background:#081724;padding:20px;border-radius:14px}.receipt p{font-size:15px;border-top:1px solid #264254;margin:0;padding:9px 0}#proof{padding:15px 0 0;border:0;border-top:1px solid #39546d;border-radius:0}#proof summary{color:var(--mint)}#lines{font:14px monospace;overflow-wrap:anywhere}#lines pre{white-space:pre-wrap;overflow-wrap:anywhere}#server [hidden]{display:none}#server .grid>*{min-width:0}#task:focus{outline:none}@media(max-width:540px){#track li{font-size:12px}.receipt{padding:12px}#server .grid{gap:14px}}
+.secure{margin:15px 0;padding:12px 16px;border-left:3px solid var(--mint);background:#0b1e2d;font-size:15px}.secure p{margin:4px 0}.secure details{margin:8px 0;padding:10px}.secure pre{white-space:pre-wrap;overflow-wrap:anywhere}.tree{text-align:center}.treeRoot{font-weight:bold;border-bottom:1px solid #52718a;padding:10px}.fork{display:grid;grid-template-columns:1fr 1.7fr;align-items:start;gap:12px;padding-top:16px}.tree button{width:100%;padding:10px 5px;background:#102639;color:white;border:1px solid #53718a;font-size:15px;margin:0 0 6px}.tree button:hover,.tree button[aria-pressed=true]{background:var(--mint);color:#071924}.branch{margin-left:12px;padding-left:14px;border-left:1px solid #53718a}.branch small{display:block;text-align:left;margin:9px 0}.zoneInfo{padding:20px;background:#102639;border-radius:15px}.zoneInfo h3{font-size:24px;margin:8px 0}.zoneInfo p{font-size:16px}#advanced{margin-top:40px}#advanced>summary{color:var(--mint)}#advanced article{padding:12px}#advanced section{margin-top:20px}#zones:focus{outline:none}#optional{display:block;margin:8px 0}#optional[hidden]{display:none}#identityProof[hidden],#alertDemo[hidden]{display:none}@media(max-width:740px){#advanced{padding:12px}.tree button{font-size:14px}.zoneInfo{padding:14px}#advanced article{padding:6px}}
+</style>
+<main><header>Jacob Murphy <nav><a href="#server">Server demo</a><a href="#zones">Landing zones</a><a href="#experience">My role</a><a href="#architecture">Architecture</a><a href="#source">Terraform</a></nav></header>
+<section><small>AZURE INFRASTRUCTURE / RELEASE GOVERNANCE</small>
+<h1>How do you let engineers deploy their own servers safely?</h1>
+<p>With manual Azure portal builds, two engineers could follow the same checklist and end up with different configurations. Our team gave engineers a repeatable way to deploy infrastructure through Terraform.</p>
+<p><strong>One other engineer and I owned the module registry.</strong> Engineers could propose changes on authorized branches. A peer had to approve each pull request, leaving a record of what changed and who approved it.</p>
+<button id="begin">Request a Linux server ↓</button> <a href="#experience">My role</a>
+<p class="note">90-second simulation · No GitHub or Azure changes</p></section>
+<section id="server" aria-label="Server provisioning walkthrough">
+<small>GUIDED WALKTHROUGH / DEVELOPMENT</small>
+<h2>From request to release</h2>
+<ol id="track"><li>Request</li><li>Peer review</li><li>Plan</li><li>Approval</li><li>Record</li></ol>
+<article>
+<div class="grid">
+<div><small id="phase"></small><h3 id="task" tabindex="-1"></h3><p id="why"></p>
+<label id="picker">Workload <select id="workload"><option value="reports">Reporting server</option><option value="batch">Batch worker</option></select></label>
+<div id="change"></div><div id="warning" role="status"></div>
+<button id="go"></button><button class="minor" id="reject">Try self-approval</button>
+</div>
+<div class="receipt"><small>SIMULATED CHANGE RECORD</small><h3 id="machine"></h3><div id="history"></div></div>
+</div>
+<aside class="secure"><small>MY SECURITY WORK</small><p><strong id="controlTitle"></strong></p><p id="controlBody"></p>
+<details id="identityProof"><summary>Trace the VM identity in Terraform</summary><p>vm_linux.tf · Module and attachment</p><pre id="identityLines"></pre></details>
+<details id="alertDemo"><summary>Simulate a missing-log ticket</summary><p id="ticket"></p><p class="note">Illustrative alert only. No ticket was sent.</p></details></aside>
+<a id="optional"  href="#advanced">Optional · Try four production release decisions</a>
+<details id="proof"><summary id="proofTitle"></summary><p id="provenance"></p><div id="lines"></div></details>
+<div class="row"><button class="minor" id="reset">Start over</button><a href="#experience">See the team workflow ↓</a></div>
+</article>
+<p class="note">The VM configuration and workflow excerpts come from separate sanitized examples. The names, approvals and outcomes here are illustrative. Nothing runs against a tenant.</p>
+</section>
+<section id="zones" tabindex="-1">
+<small>PLATFORM DESIGN / AZURE LANDING ZONES</small>
+<h2>Where does the server belong?</h2>
+<p id="destination"></p>
+<div class="grid zonegrid">
+<div class="tree" role="group" aria-label="Explore management groups and subscriptions">
+<div class="treeRoot">Azure tenant</div>
+<div class="fork">
+<button>Legacy group</button>
+<div><button>New management group</button>
+<div class="branch"><small>PLATFORM</small><button>Connectivity</button><button>Shared services</button>
+<small>APPLICATION</small><button>Development</button><button>UAT</button><button>Production</button></div></div></div>
+</div>
+<div class="zoneInfo" aria-live="polite"><small id="zoneType"></small><h3 id="zoneName"></h3><p id="zoneText"></p><p id="zoneRisk"></p><button id="zoneNext"></button></div>
+</div>
+<p class="note">Simplified view of our environment. Platform and application are labels for subscription purposes. Select any node to explore it without moving the server.</p>
+<a href="#experience">See what I owned on the team ↓</a>
+</section>
+<section id="experience"><small>MY EXPERIENCE / AZURE PLATFORM ENGINEERING</small>
+<h2>From portal builds to peer review</h2>
+<p>We inherited a legacy management group outside Terraform. Alongside it, our team built a new management group following the Azure Cloud Adoption Framework. We separated development, UAT and production landing zone subscriptions from connectivity and shared platform services.</p>
+<article><small>WHAT I OWNED</small>
+<h3>Shared modules and security operations</h3>
+<p>Another engineer and I maintained the Terraform registry and added modules as teams needed them. I helped maintain the deployment pipelines and managed privileged access, Conditional Access and workload identities. I also brought logs into Sentinel and connected Azure alerts to ticketing.</p>
+<h3>What changed for engineers</h3>
+<p>Teams could deploy servers after peer approval without repeating a manual portal checklist. When someone asked why a server was configured a certain way, the pull request showed the change and who approved it.</p></article><a href="#architecture">Explore the web app and function modules ↓</a></section><section id="architecture"><small>AZURE ARCHITECTURE / SOURCE EXPLORER</small>
+<h2>A second example · Azure application hosting</h2>
+<p>The same registry also supports application teams. The web app handles requests. The function runs background work and needs storage. Select a component to see how Terraform connects it to the rest of the application.</p>
+<div class="explorer">
+<div class="diagram" role="group" aria-label="Terraform components">
+<button>Environment inputs</button><span>↓</span>
+<button>App Service plan</button><span>↙　　　↘</span>
+<div class="pair"><button>Web app</button><button>Function app</button></div>
+<div class="pair"><span>↓</span><span>↓</span></div>
+<div class="pair"><button>Key Vault access</button><button>Diagnostics</button></div>
+<p class="note">Each branch shows one example dependency. Plans can be created or reused.</p>
+</div>
+<div class="inspect"><small id="position"></small><h3 id="component"></h3><p id="context"></p>
+<details open id="snippet"><summary>Terraform source</summary><div id="code"></div></details>
+<button id="follow"></button></div></div>
+<p class="note">These excerpts come from a sanitized development stack and its reusable modules. The optional release exercise below uses separate synthetic production records. Neither is a live Azure deployment.</p></section>
+<section id="source"><small>ENGINEERING EVIDENCE</small><h2>What a green check can miss</h2>
+<p>In a separate gateway example, Terraform warned about an undeclared variable but still returned success. That meant the intended firewall policy could be ignored. I corrected the input name and used a synthetic rule that logs requests beginning with <code>/demo/</code>.</p>
+<details><summary>Inspect the corrected firewall input</summary><p>Detection mode logs matches. Verifying enforcement would require live traffic and gateway logs.</p><pre>gateway_waf_policies = {
+  demo = {
+    name                = &quot;waf-demo-stage&quot;
+    resource_group_name = &quot;rg-demo-stage&quot;
+    policy_settings = {
+      mode = &quot;Detection&quot;
+    }
+    custom_rules = {
+      LogDemoPath = {
+        name      = &quot;LogDemoPath&quot;
+        priority  = 10
+        rule_type = &quot;MatchRule&quot;
+        action    = &quot;Log&quot;
+        match_conditions = [{
+          match_variables = [{ variable_name = &quot;RequestUri&quot; }]
+          operator        = &quot;BeginsWith&quot;
+          match_values    = [&quot;/demo/&quot;]
+        }]
+      }
+    }
+    managed_rules = {
+      managed_rule_set = [{ type = &quot;OWASP&quot;, version = &quot;3.2&quot; }]
+    }
+  }
+}
+</pre></details>
+<details><summary>Read the six Terraform checks · 13 tests passed</summary><p>The model trusts the evidence it receives. A production pipeline must authenticate reviewers, protect the saved plan and stop promotion when the decision is negative.</p><pre>terraform {
+  required_version = &quot;&gt;= 1.6.0&quot;
+}
+
+variable &quot;environment&quot; {
+  type     = string
+  nullable = false
+  validation {
+    condition     = contains([&quot;dev&quot;, &quot;uat&quot;, &quot;prod&quot;], var.environment)
+    error_message = &quot;Choose dev, uat or prod.&quot;
+  }
+}
+
+variable &quot;release&quot; {
+  type = object({
+    revision         = string
+    branch           = string
+    author           = string
+    reviewer         = string
+    approval_gate    = string
+    approved_digest  = string
+    candidate_digest = string
+    checks_passed    = bool
+    prior_approvals = list(object({
+      stage    = string
+      revision = string
+    }))
+  })
+  nullable = false
+  validation {
+    condition = try(alltrue([
+      can(regex(&quot;^[a-f0-9]{40}$&quot;, var.release.revision)),
+      can(regex(&quot;^[a-f0-9]{64}$&quot;, var.release.approved_digest)),
+      can(regex(&quot;^[a-f0-9]{64}$&quot;, var.release.candidate_digest)),
+      trimspace(var.release.author) != &quot;&quot;,
+      trimspace(var.release.reviewer) != &quot;&quot;,
+      var.release.checks_passed != null,
+      var.release.prior_approvals != null
+    ]), false)
+    error_message = &quot;Supply a commit, two SHA-256 digests, named participants, check status and stage history.&quot;
+  }
+}
+
+locals {
+  stages = { dev = [], uat = [&quot;dev&quot;], prod = [&quot;dev&quot;, &quot;uat&quot;] }
+  prior  = lookup(local.stages, var.environment, [])
+  gates = {
+    branch      = var.release.branch == &quot;main&quot;
+    checks      = var.release.checks_passed == true
+    reviewer    = lower(trimspace(var.release.author)) != lower(trimspace(var.release.reviewer))
+    environment = var.release.approval_gate == &quot;approval-app-${var.environment}&quot;
+    plan        = var.release.approved_digest == var.release.candidate_digest
+    history = try(length(var.release.prior_approvals) == length(local.prior) &amp;&amp; alltrue([
+      for i, entry in var.release.prior_approvals :
+      entry.stage == local.prior[i] &amp;&amp; entry.revision == var.release.revision
+    ]), false)
+  }
+  blocked = [for name, ok in local.gates : name if !ok]
+}
+
+output &quot;decision&quot; {
+  value = {
+    eligible   = length(local.blocked) == 0
+    blocked_by = local.blocked
+    target     = &quot;app-${var.environment}&quot;
+  }
+}
+</pre><a href="tests/release.tftest.hcl">Read the test cases</a></details>
+</section><details id="advanced"><summary>Optional exercise · Review four production releases</summary><section id="review"><button hidden id="start"></button><small>SIMULATION / WEB APP AND FUNCTIONS</small><h2>Would you approve this release?</h2><p>For this demo I built six Terraform checks. The build passed, but the plan may have changed since review. Compare the two fingerprints and check who approved the change.</p><small id="step"></small><article><div class="grid"><div><h2>Production request</h2><dl id="facts"></dl><a id="input">View request JSON</a></div>
+<div><div id="actions"><small>YOUR DECISION</small><h3>Should this release proceed?</h3><p>Check that Dev and UAT approved this revision in order, the reviewer is independent and the plan fingerprints match. The gate should be approval-app-prod on main with passing checks.</p><button id="block">Block release</button><button id="allow">Allow release</button></div>
+<div id="answer" aria-live="polite"></div><button id="next" hidden>Next request →</button></div></div></article>
+<p class="note">Fingerprints are shortened for display. Terraform compares all 64 characters. These results were generated locally from each request with Terraform. The browser never runs a deployment.</p></section>
+</details><footer>Jacob Murphy · Offline Azure portfolio exercise · <a href="#server">Return to the server demo</a></footer></main>
+<script>
+const cases=[{"name":"changed","gates":{"branch":true,"checks":true,"environment":true,"history":true,"plan":false,"reviewer":true},"record":{"revision":"1111111111111111111111111111111111111111","branch":"main","author":"builder","reviewer":"approver","approval_gate":"approval-app-prod","approved_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","candidate_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","checks_passed":true,"prior_approvals":[{"stage":"dev","revision":"1111111111111111111111111111111111111111"},{"stage":"uat","revision":"1111111111111111111111111111111111111111"}]}},{"name":"clean","gates":{"branch":true,"checks":true,"environment":true,"history":true,"plan":true,"reviewer":true},"record":{"revision":"1111111111111111111111111111111111111111","branch":"main","author":"builder","reviewer":"approver","approval_gate":"approval-app-prod","approved_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","candidate_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","checks_passed":true,"prior_approvals":[{"stage":"dev","revision":"1111111111111111111111111111111111111111"},{"stage":"uat","revision":"1111111111111111111111111111111111111111"}]}},{"name":"skipped","gates":{"branch":true,"checks":true,"environment":true,"history":false,"plan":true,"reviewer":true},"record":{"revision":"1111111111111111111111111111111111111111","branch":"main","author":"builder","reviewer":"approver","approval_gate":"approval-app-prod","approved_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","candidate_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","checks_passed":true,"prior_approvals":[{"stage":"dev","revision":"1111111111111111111111111111111111111111"}]}},{"name":"self","gates":{"branch":true,"checks":true,"environment":true,"history":true,"plan":true,"reviewer":false},"record":{"revision":"1111111111111111111111111111111111111111","branch":"main","author":"builder","reviewer":"builder","approval_gate":"approval-app-prod","approved_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","candidate_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","checks_passed":true,"prior_approvals":[{"stage":"dev","revision":"1111111111111111111111111111111111111111"},{"stage":"uat","revision":"1111111111111111111111111111111111111111"}]}}]
+const labels={branch:'Main branch',checks:'Pipeline checks',environment:'Production gate',history:'Stage approvals',reviewer:'Independent review',plan:'Approved plan'}
+const reasons={plan:'The plan changed after approval. Have an independent reviewer inspect and approve the exact plan intended for production.',history:'UAT is missing. Obtain UAT approval for this revision before requesting production access.',reviewer:'The author approved their own work. Request an independent review.',branch:'Use the main branch.',checks:'Resolve failed checks.',environment:'Use the production gate.'}
+const el=id=>document.getElementById(id)
+let i=0,score=0
+function render(){
+const {name,record:r}=cases[i]
+el('step').textContent='REQUEST '+(i+1)+' OF '+cases.length+'   /   APP-PROD'
+const facts={'Branch / checks':r.branch+' / '+(r.checks_passed?'passed':'failed'),'This revision':r.revision.slice(0,8),'Approved stages':r.prior_approvals.map(a=>a.stage.toUpperCase()+(a.revision===r.revision?'':' (stale)')).join(' → '),'Author':r.author,'Reviewer':r.reviewer,'Approved plan':r.approved_digest.slice(0,8)+'…','Candidate plan':r.candidate_digest.slice(0,8)+'…','Approval gate':r.approval_gate}
+el('facts').replaceChildren()
+for(const [k,v] of Object.entries(facts))for(const [tag,text] of [['dt',k],['dd',v]]){const node=document.createElement(tag);node.textContent=text;el('facts').append(node)}
+el('input').href=name+'.json'
+el('answer').textContent=''
+el('actions').hidden=false
+el('next').hidden=true
+}
+function decide(allow){
+if(el('actions').hidden)return
+const gates=cases[i].gates,blocked=Object.keys(gates).filter(k=>!gates[k]),correct=allow===(blocked.length===0)
+score+=Number(correct)
+el('actions').hidden=true
+el('answer').innerHTML='<small>'+(correct?'CORRECT':'REVIEW THE EVIDENCE')+'</small><h2>'+(blocked.length?'Release blocked':'Eligible for release')+'</h2><p>'+(blocked.length?blocked.map(k=>reasons[k]).join(' '):'All six checks passed. The reviewed plan matches and both stages approved this revision.')+'</p><ul id="results">'+Object.entries(gates).map(([k,v])=>'<li>'+labels[k]+(v?'<strong>Pass</strong>':'<strong class="bad">Failed</strong>')+'</li>').join('')+'</ul>'+(i===3?'<p><strong>Three releases blocked, one eligible.</strong> The checks caught a changed plan, missing UAT approval and self-review. You matched Terraform on '+score+' of 4 requests.</p><a class="primary" href="#experience">Revisit the team workflow ↑</a>':'')
+el('next').hidden=false
+el('next').classList.toggle('restart',i===3)
+el('next').textContent=i===3?'Restart review':'Next request →'
+;(i===3?document.querySelector('.primary'):el('next')).focus({preventScroll:true})
+el('answer').scrollIntoView({block:'nearest'})
+}
+function show(){render();el('block').focus({preventScroll:true});el('review').scrollIntoView()}
+
+el('next').onclick=()=>{i=(i+1)%cases.length;if(!i)score=0;show()}
+el('block').onclick=()=>decide(false)
+el('allow').onclick=()=>decide(true)
+render()
+const excerpts=[[{"file":"terraform-infra-config/azure/subscriptions/product8-dev/central-us/application-runtime/application-runtime.auto.tfvars","start":8,"code":"region      = \"us-central\"\nenvironment = \"dev\""},{"file":"terraform-infra-config/azure/subscriptions/product8-dev/central-us/application-runtime/application-runtime.auto.tfvars","start":29,"code":"linux_web_apps = {\n  sample2108 = {"},{"file":"terraform-infra-config/azure/subscriptions/product8-dev/central-us/application-runtime/application-runtime.auto.tfvars","start":90,"code":"linux_function_apps = {\n  sample2128 = {"}],[{"file":"terraform-infra-registry/azure/function_app_linux.tf","start":30,"code":"module \"function_app_linux_plan\" {\n  source = \"./modules/app_service_plan\"\n  for_each = {\n    for key, app in var.linux_function_apps : key => app\n    if app.app_service_plan.create\n  }"},{"file":"terraform-infra-registry/azure/function_app_linux.tf","start":163,"code":"  app_service_plan_id = each.value.app_service_plan.create ? module.function_app_linux_plan[each.key].id : each.value.app_service_plan.id"}],[{"file":"terraform-infra-registry/azure/web_app_linux.tf","start":97,"code":"module \"web_app_linux\" {\n  source                                 = \"./modules/web_app_linux\"\n  for_each                               = var.linux_web_apps"},{"file":"terraform-infra-registry/azure/web_app_linux.tf","start":103,"code":"  resource_group_name                    = module.web_app_linux_rg[each.key].resource_group_name\n  application_stack                      = each.value.application_stack\n  site_config                            = each.value.site_config\n  app_settings                           = each.value.app_settings"}],[{"file":"terraform-infra-registry/azure/function_app_linux.tf","start":159,"code":"module \"function_app_linux\" {\n  source              = \"./modules/function_app_linux\"\n  for_each            = var.linux_function_apps"},{"file":"terraform-infra-registry/azure/function_app_linux.tf","start":170,"code":"  storage_user_assigned_identity_client_id = (\n    each.value.storage_account.authentication.mode == \"managed_identity\" ?\n    module.function_app_linux_managed_identity[each.key].managed_identity_client_id : null\n  )"}],[{"file":"terraform-infra-registry/azure/function_app_linux.tf","start":147,"code":"module \"function_app_linux_storage_secret_reader\" {\n  source = \"./modules/role_assignment\"\n  for_each = {\n    for key, app in var.linux_function_apps : key => app\n    if app.storage_account.authentication.mode == \"key_vault_secret\"\n  }\n  scope                = each.value.storage_account.authentication.key_vault_id\n  principal_id         = module.function_app_linux_managed_identity[each.key].managed_identity_principal_id\n  principal_type       = \"ServicePrincipal\"\n  role_definition_name = \"Key Vault Secrets User\"\n}"}],[{"file":"terraform-infra-registry/azure/web_app_linux.tf","start":160,"code":"module \"web_app_linux_diagnostic\" {\n  source = \"./modules/diagnostic\"\n  for_each = {\n    for key, app in var.linux_web_apps : key => app\n    if app.observability.diagnostic != null\n  }\n\n  target_resource_id             = module.web_app_linux[each.key].web_app_id\n  log_analytics_workspace_id     = each.value.observability.log_analytics_workspace_id"}]]
+const components=[
+['One stack, two application maps','The development file sets the environment and region once. Separate maps let the registry build web apps and functions from the same inputs without forcing web apps to supply storage settings.'],
+['Create or reuse hosting','A plan provides compute capacity. The function module creates a plan only when requested. Otherwise it uses an existing plan ID. Check capacity before sharing a plan between workloads.'],
+['Serve web requests','The registry calls the Linux web app module once per map entry. It passes the resource group, runtime and settings to the module. Follow the diagnostics branch to see where logs go.'],
+['Run background work','The function module iterates over its own map. In managed identity mode it passes the identity’s client ID for storage access. The Key Vault branch shows the alternative secret-based path.'],
+['Limit access to storage credentials','Only the Key Vault mode creates this role assignment. The function identity can read secrets at vault scope. A shared vault could expose unrelated secrets, so I would check that boundary before release.'],
+['Route web app logs','The diagnostic module runs only for entries with diagnostics configured. It connects the web app ID to a Log Analytics workspace. A successful release alone cannot confirm that logs arrived.']]
+const nodes=Array.from(document.querySelectorAll('.diagram button'))
+let selected=0
+function inspect(n){
+selected=n
+nodes.forEach((node,k)=>node.setAttribute('aria-pressed',String(k===n)))
+el('position').textContent='COMPONENT '+(n+1)+' OF 6'
+el('component').textContent=components[n][0]
+el('context').textContent=components[n][1]
+el('code').replaceChildren()
+el('snippet').open=true
+let previousFile=''
+for(const part of excerpts[n]){
+const pre=document.createElement('pre')
+for(const [offset,line] of part.code.split('\n').entries()){
+const num=document.createElement('b')
+num.textContent=String(part.start+offset).padStart(3)+'  '
+pre.append(num,line+'\n')
+}
+if(previousFile!==part.file)el('code').append(part.file)
+previousFile=part.file
+el('code').append(pre)
+}
+el('follow').textContent=n===5?'Explore the firewall repair ↓':'Next · '+nodes[n+1].textContent+' →'
+}
+nodes.forEach((node,n)=>node.onclick=()=>{inspect(n);if(innerWidth<=740)el('position').scrollIntoView({block:'center'})})
+el('follow').onclick=()=>{if(selected===5){location.hash='source';return}inspect(selected+1);el('position').scrollIntoView({block:'center'})}
+inspect(0)
+const proofData=[{"file":"terraform-infra-registry/azure/vm_linux.tf","start":72,"code":"module \"vm_linux\" {\n  source              = \"./modules/vm_linux\"\n  for_each            = var.linux_vm\n  name                = each.value.name\n  location            = module.azure_region.locations[coalesce(try(each.value.region, null), var.region)]\n  resource_group_name = each.value.resource_group_name == null ? module.vm_linux_rg[each.key].resource_group_name : each.value.resource_group_name\n  size                = each.value.size"},{"file":"terraform-infra-config/.github/CODEOWNERS","start":1,"code":"* @exampleorg/maintainers"},{"file":"terraform-infra-config/.github/workflows/sample2105.yaml","start":6,"code":"on:\n  push:\n    branches: [main]\n    paths:\n      - azure/subscriptions/product8-dev/central-us/application-runtime/**"},{"file":"pipeline-templates/.github/workflows/azure-terraform-pipeline.yaml","start":593,"code":"          terraform plan \"${replace_args[@]}\" -out=tfplan -input=false -detailed-exitcode -lock-timeout=5m"},{"file":"pipeline-templates/.github/workflows/azure-terraform-pipeline.yaml","start":709,"code":"  approve:\n    needs: plan\n    runs-on: ${{ inputs.runs_on }}\n    timeout-minutes: 10\n    if: ${{ github.ref == 'refs/heads/main' && needs.plan.result == 'success' && inputs.approval_environment != '' && (needs.plan.outputs.has_changes == 'true' || inputs.publish_vpn_profiles) }}\n    environment: ${{ inputs.approval_environment }}"},{"file":"pipeline-templates/.github/workflows/azure-terraform-pipeline.yaml","start":731,"code":"  apply:\n    needs:\n      - plan\n      - approve\n    runs-on: ${{ inputs.runs_on }}\n    timeout-minutes: 90\n    if: ${{ false && !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && (needs.plan.outputs.has_changes == 'true' || inputs.publish_vpn_profiles) && inputs.approval_environment != '' && needs.approve.result == 'success' }}"},{"file":"pipeline-templates/.github/workflows/azure-terraform-pipeline.yaml","start":1125,"code":"          terraform apply -auto-approve -input=false -lock-timeout=5m \"${apply_args[@]}\" tfplan"},{"file":"terraform-infra-config/.github/workflows/sample2105.yaml","start":22,"code":"    uses: exampleorg/pipeline-templates/.github/workflows/azure-terraform-pipeline.yaml@main"},{"file":"terraform-infra-registry/azure/vm_linux.tf","start":49,"code":"module \"vm_linux_managed_identity\" {\n  source              = \"./modules/managed_identity\"\n  for_each            = var.linux_vm\n  resource_group_name = each.value.resource_group_name == null ? module.vm_linux_rg[each.key].resource_group_name : each.value.resource_group_name\n  name                = each.value.identity.name == null ? module.vm_linux_names[each.key].names.identity : each.value.identity.name\n  location            = module.azure_region.locations[coalesce(try(each.value.region, null), var.region)]\n  scope_ids           = each.value.identity.scope_ids"},{"file":"terraform-infra-registry/azure/vm_linux.tf","start":102,"code":"  identity_ids = distinct(concat([module.vm_linux_managed_identity[each.key].managed_identity_id], each.value.identity.ids))"}]
+const zones=[
+['Inherited management group','Our team inherited this environment. Its resources were managed outside Terraform.','That distinction matters during an incident. The Git history of the new platform cannot explain a change to a legacy resource.'],
+['New management group','Our team built a separate environment aligned with the Azure Cloud Adoption Framework. We put new subscriptions here while the legacy environment remained in place.','Shared modules gave engineers a common starting point for new builds.'],
+['Platform subscription','Connectivity supports communication across environments. It sits outside the application subscriptions.','I would review the impact on other workloads before approving a shared network change.'],
+['Platform services','Our team kept shared platform services separate from individual application deployments.','My responsibilities included privileged access, Conditional Access, managed identities, Sentinel log ingestion and alert routing.'],
+['Application subscription · Demo target','The request targets development. An engineer can propose a server using a shared module and a peer can inspect the change before merge.','The request grants no permission to change production.'],
+['Application subscription','User acceptance testing gives application teams a separate place to validate behavior before production.','In the optional release exercise, missing UAT approval blocks production even when the build passes.'],
+['Application subscription','Production has its own subscription. A development build alone cannot establish what will change there.','The optional exercise compares the production plan with the one that was approved.']]
+const zoneButtons=Array.from(document.querySelectorAll('.tree button'))
+let zoneIndex=4
+function chooseZone(n){
+zoneIndex=n
+zoneButtons.forEach((b,k)=>b.setAttribute('aria-pressed',String(n===k)))
+el('zoneType').textContent=zones[n][0]
+el('zoneName').textContent=zoneButtons[n].textContent
+el('zoneText').textContent=zones[n][1]
+el('zoneRisk').textContent=zones[n][2]
+el('zoneNext').textContent=n===6?'See my role ↓':'Explore '+zoneButtons[n+1].textContent+' →'
+}
+zoneButtons.forEach((b,n)=>b.onclick=()=>{chooseZone(n);if(innerWidth<=740)el('zoneType').scrollIntoView({block:'center'})})
+el('zoneNext').onclick=()=>{if(zoneIndex===6)el('experience').scrollIntoView();else chooseZone(zoneIndex+1)}
+chooseZone(4)
+const controls=[
+['Privileged access and Conditional Access','I managed elevated access and sign-in policies. Permission to propose a server change was separate from permission to administer Azure.'],
+['Independent review','A second engineer must review the change. CODEOWNERS identifies the reviewers. The repository settings determined which approvals were required.'],
+['Managed identity','I managed workload identities. The Linux VM module attaches a managed identity. I would check its assigned scopes before approving the change.'],
+['Microsoft Sentinel','I brought logs into Sentinel for investigation. Before release I would check which events the team needs and how we would confirm they arrived.'],
+['Azure alerts and ticketing','I configured Azure alerts to open tickets for issues that needed attention. Try an illustrative missing-log alert to see what the support team would receive.']]
+function securityStep(){
+el('destination').textContent=el('machine').textContent+' belongs in the development subscription. Select UAT or Production to compare the environments, or explore how we separated shared services from application workloads.'
+el('controlTitle').textContent=controls[stage][0]
+el('controlBody').textContent=controls[stage][1]
+el('identityProof').hidden=stage!==2
+el('alertDemo').hidden=stage!==4
+el('alertDemo').open=false
+el('ticket').textContent='Example ticket · '+el('machine').textContent+' · Expected logs missing. Check the collection configuration and confirm that a new event reaches Sentinel before closing the ticket.'
+}
+el('identityLines').textContent=proofData.slice(8).map(part=>part.code.split('\n').map((line,k)=>(part.start+k)+'  '+line).join('\n')).join('\n…\n')
+el('optional').onclick=()=>{el('advanced').open=true}
+el('start').onclick=()=>{el('advanced').open=true;score=i=0;show()}
+
+const tour=[
+['Choose a server','You’re an engineer authorized to propose development changes. Pick a workload and propose one Linux VM using the team’s shared module.','Open simulated pull request','Linux VM module','Each map entry uses the same module. The server name and size come from the request. The preview shows selected inputs only.',[0]],
+['Who should approve?','You wrote the change. A second engineer must review it before merge. Try approving it yourself or continue with a peer.','Simulate peer approval','CODEOWNERS','This file identifies the default review team. Required approvals and branch permissions were repository settings in our process. This line alone cannot enforce them.',[1]],
+['Merge and inspect the plan','A peer approved the request. Merge into main to start the pipeline and preview what Terraform would create.','Merge and preview plan','GitHub Actions trigger and plan','This application caller illustrates a path-filtered push to main and a shared workflow. The template saves the plan as tfplan. The server request is a separate example.',[2,7,3]],
+['Review the deployment','Compare the proposed VM with the reviewed request. A separate environment reviewer decides whether deployment can proceed after planning.','Simulate approval and apply','Environment approval','The approval job depends on a successful plan and uses a GitHub environment. This simulation assumes a configured reviewer.',[4]],
+['A repeatable build with a review trail','The simulated server is ready. The archived pipeline has apply disabled. A teammate can trace the request back to its author, reviewer and approved change. Explore where the server belongs in the wider platform.','Explore the landing zones ↓','Apply job and safety lock','The archived apply condition begins with false, so this job cannot run. The command shows how the saved plan would be consumed if enabled. No resources were created.',[5,6]]]
+let stage=0
+function drawServer(move){
+const [title,why,action,label,context,refs]=tour[stage]
+const reports=el('workload').value==='reports',vm=reports?'reports-dev-01':'batch-dev-01',sku=reports?'Standard_B2s':'Standard_D4s_v5'
+el('phase').textContent='STEP '+(stage+1)+' OF 5'
+el('task').textContent=title
+el('why').textContent=why
+el('go').textContent=action
+el('picker').hidden=stage!==0
+el('reject').hidden=stage!==1
+el('warning').textContent=''
+el('machine').textContent=vm
+securityStep();el('optional').hidden=stage!==4;el('identityProof').open=false
+const change=el('change')
+change.replaceChildren()
+if(stage===1||stage===3){
+const title=document.createElement('small'),diff=document.createElement('pre')
+title.textContent=stage===1?'PROPOSED INPUTS · PARTIAL DIFF':'SIMULATED PLAN · VM ONLY'
+diff.textContent=stage===1?'+ name = "'+vm+'"\n+ size = "'+sku+'"':'+ Create Linux VM\n  Name   '+vm+'\n  Size   '+sku+'\n  Target Development'
+diff.style.cssText='color:var(--mint);white-space:pre-wrap;overflow-wrap:anywhere'
+change.append(title,diff)
+}
+const rows=['Linux · '+sku+' · Dev','PR #42 opened by Riley · revision 7c4e291','Jordan approved revision 7c4e291','Merged to main · Plan proposes 1 Linux VM','Casey approved deployment · Simulated apply complete']
+el('history').replaceChildren()
+for(const text of rows.slice(0,stage+1)){const p=document.createElement('p');p.textContent=text;el('history').append(p)}
+Array.from(el('track').children).forEach((li,k)=>{li.className=k===stage?'current':k<stage?'past':'';li.setAttribute('aria-current',k===stage?'step':'false')})
+el('proofTitle').textContent='View code · '+label
+el('provenance').textContent=context
+el('lines').replaceChildren()
+for(const ref of refs){
+const part=proofData[ref],pre=document.createElement('pre')
+pre.textContent=part.code.split('\n').map((line,k)=>(part.start+k)+'  '+line).join('\n')
+el('lines').append(part.file,pre)
+}
+if(move){el('task').focus({preventScroll:true});el('server').scrollIntoView()}
+}
+el('workload').onchange=()=>drawServer(false)
+el('begin').onclick=el('reset').onclick=()=>{stage=0;el('proof').open=false;drawServer(true)}
+el('reject').onclick=()=>{el('warning').textContent='Blocked. Riley authored this request. Ask Jordan to review it before merging.'}
+el('go').onclick=()=>{if(stage===4){chooseZone(4);el('zones').focus({preventScroll:true});el('zones').scrollIntoView();return}stage++;drawServer(true)}
+drawServer(false)
+</script></html>
